@@ -1,0 +1,27 @@
+name: Receptionist checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.9"
+      - run: uv sync --locked --extra voice
+      - run: uv run --locked --extra voice ruff check .
+      - run: uv run --locked --extra voice ruff format --check .
+      - run: uv run --locked --extra voice python scripts/setup.py
+      - run: docker compose up -d --wait db
+      - run: uv run --locked --extra voice alembic upgrade head
+      - run: uv run --locked --extra voice pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.1'
+      - run: npm ci && npm run build && npm test
+        working-directory: frontend

@@ -1,0 +1,18 @@
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#142e2c;font:16px system-ui,sans-serif}
+header,.row,.buttons,.states{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{padding:19px 6vw;border-bottom:1px solid #dce3e0;background:white;font-size:20px}
+i{background:#12483f;color:#a2fadc;padding:4px 10px;border-radius:10px;font-style:normal;margin-right:7px}
+header span,time,small,footer,.empty{font-size:14px;color:#526662}
+em{display:inline-block;width:8px;height:8px;background:#a0aca9;border-radius:50%;margin-right:8px}.online{background:#00906b}
+main{max-width:1100px;margin:5vh auto;padding:0 24px}.eyebrow{font-size:12px;letter-spacing:2px;font-weight:650;color:#317361}
+h1{font-size:clamp(32px,4vw,48px);letter-spacing:-2px;margin:6px 0 26px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:20px}article{background:white;border:1px solid #dde5e2;border-radius:22px;padding:28px;text-align:center;min-width:0}
+time{font-variant-numeric:tabular-nums}.orb{margin:54px auto 36px;border-radius:50%;height:145px;width:145px;display:flex;align-items:center;justify-content:center;gap:5px;background:radial-gradient(circle at 32% 18%,#77e1bd,#197d6e 55%,#0e383a);box-shadow:0 0 0 12px #e4f6ef,0 0 0 23px #f5fbf9;transition:.12s}
+u{width:5px;background:white;border-radius:4px}h2{margin-bottom:12px}h2:first-letter,.states span:first-letter{text-transform:uppercase}
+.states{justify-content:center;color:#62716e;font-size:13px}.on{font-weight:bold;color:#007551}
+.buttons{margin:36px 0 14px}button{font:inherit;font-weight:600;cursor:pointer;border:none;border-radius:12px;background:#12584b;color:white;padding:16px;flex:1}button:hover{filter:brightness(1.15)}button:disabled{opacity:.55;cursor:default}
+.secondary,.clear{flex:none;background:#ecf1ef;color:#19493e}.clear{padding:5px 10px;font-size:13px}.stop{background:#ac3737}
+.transcript{display:flex;flex-direction:column}.lines{flex:1;height:340px;overflow:auto;margin:20px 0;flex-basis:0;min-height:280px}.empty{margin:86px 0}.empty span{font-size:34px}.empty h3{color:#324e46;margin:8px}
+.line{text-align:left;padding:12px;background:#f5f9f7;border-radius:12px;margin:8px 0;overflow-wrap:anywhere}.line b{font-size:13px;color:#007456}.line p{margin:5px 0}
+footer{margin:22px 0;line-height:1.6}[role=alert]{color:#992d27}
+@media(max-width:760px){section{grid-template-columns:1fr}article{padding:18px}main{padding:0 14px;margin-top:24px}.orb{height:108px;width:108px}.buttons{margin-top:20px}button{font-size:14px}}

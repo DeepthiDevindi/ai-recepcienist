@@ -1,0 +1,25 @@
+name: abc-autosnap
+services:
+  snapshot:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/root_password
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_DATABASE: chalcepi_automobile
+    secrets:
+      - root_password
+    command: ["--local-infile=0","--skip-log-bin","--skip-name-resolve"]
+    volumes:
+      - snapshot_data:/var/lib/mysql
+    ports:
+      - "127.0.0.1:3309:3306"
+    healthcheck:
+      test: ["CMD","healthcheck.sh","--connect","--innodb_initialized"]
+      interval: 4s
+      timeout: 4s
+      retries: 25
+secrets:
+  root_password:
+    file: .snapshot/root
+volumes:
+  snapshot_data:

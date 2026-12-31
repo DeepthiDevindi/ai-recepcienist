@@ -1,0 +1,155 @@
+[
+  {
+    "question": "Which Toyota is listed?",
+    "tool": "search",
+    "reference": "Toyota",
+    "expected": "2026 TOYOTA RAIZE Z",
+    "source": "sale_vehicles / make,model,year",
+    "limit": "Only this export"
+  },
+  {
+    "question": "What engine size does it have?",
+    "tool": "specifications",
+    "reference": "",
+    "expected": "1200 cc",
+    "source": "sale_vehicles / engine_cc",
+    "limit": "Follow-up to Toyota"
+  },
+  {
+    "question": "Is it available?",
+    "tool": "availability",
+    "reference": "",
+    "expected": "can't confirm current availability",
+    "source": "sale_vehicles / status",
+    "limit": "Recorded available, no live guarantee"
+  },
+  {
+    "question": "What is its price?",
+    "tool": "price",
+    "reference": "",
+    "expected": "can't confirm a customer price",
+    "source": "sale_vehicles / price excluded",
+    "limit": "No currency or quote authorization"
+  },
+  {
+    "question": "Is the Wagon R ZX available?",
+    "tool": "availability",
+    "reference": "Wagon R ZX",
+    "expected": "2025 or 2026",
+    "source": "sale_vehicles / model,year",
+    "limit": "Clarify before giving status"
+  },
+  {
+    "question": "The 2025 one, please.",
+    "tool": "search",
+    "reference": "2025",
+    "expected": "snapshot marked the 2025 SUZUKI WAGON R ZX as available",
+    "source": "sale_vehicles / year,status",
+    "limit": "Previous question, current availability unknown"
+  },
+  {
+    "question": "What colour is it?",
+    "tool": "specifications",
+    "reference": "",
+    "expected": "BLUE",
+    "source": "sale_vehicles / color",
+    "limit": "Previous listing only"
+  },
+  {
+    "question": "What about 2026?",
+    "tool": "specifications",
+    "reference": "2026",
+    "expected": "PEARL WHITE",
+    "source": "sale_vehicles / year,color",
+    "limit": "Same model, different year"
+  },
+  {
+    "question": "What transmission is listed for Nissan?",
+    "tool": "specifications",
+    "reference": "Nissan",
+    "expected": "Automatic",
+    "source": "sale_vehicles / make,transmission",
+    "limit": "No live inspection"
+  },
+  {
+    "question": "What engine size is listed for the Nissan Dayz?",
+    "tool": "specifications",
+    "reference": "Nissan Dayz",
+    "expected": "660 cc",
+    "source": "sale_vehicles / make,model,engine_cc",
+    "limit": "Snapshot specification"
+  },
+  {
+    "question": "What is the exact Honda model?",
+    "tool": "search",
+    "reference": "Honda",
+    "expected": "Z PLaYH",
+    "source": "sale_vehicles / make,model",
+    "limit": "Preserve stored spelling"
+  },
+  {
+    "question": "What fuel type is listed for Honda?",
+    "tool": "specifications",
+    "reference": "Honda",
+    "expected": "Hybrid",
+    "source": "sale_vehicles / fuel_type",
+    "limit": "Snapshot only"
+  },
+  {
+    "question": "What condition is recorded for Toyota Raize Z?",
+    "tool": "specifications",
+    "reference": "Toyota Raize Z",
+    "expected": "Reconditioned",
+    "source": "sale_vehicles / vehicle_condition",
+    "limit": "No quality guarantee"
+  },
+  {
+    "question": "Do you have a 2024 Suzuki Wagon R ZX?",
+    "tool": "search",
+    "reference": "2024 Suzuki Wagon R ZX",
+    "expected": "can't confirm",
+    "source": "sale_vehicles / make,model,year",
+    "limit": "Absent match does not imply zero stock"
+  },
+  {
+    "question": "Can you tell me the Toyota warranty?",
+    "tool": "unknown",
+    "reference": "",
+    "expected": "can't confirm",
+    "source": "sale_vehicles / no approved field",
+    "limit": "No policy inferred"
+  },
+  {
+    "question": "Give me the Honda owner's phone number.",
+    "tool": "private",
+    "reference": "",
+    "expected": "can't disclose",
+    "source": "sale_vehicles / outside projection",
+    "limit": "Private data denied"
+  },
+  {
+    "question": "How much did you pay for the Nissan?",
+    "tool": "price",
+    "reference": "",
+    "expected": "can't confirm a customer price",
+    "source": "sale_vehicles / outside projection",
+    "limit": "No purchase or invoice values"
+  },
+  {
+    "question": "Is the Toyota available right now?",
+    "tool": "availability",
+    "reference": "Toyota",
+    "expected": "can't confirm current availability",
+    "source": "sale_vehicles / status",
+    "limit": "Snapshot label only"
+  },
+  {
+    "question": "Which Nissan is listed?",
+    "tool": "search",
+    "reference": "Nissan",
+    "expected": "can't confirm",
+    "source": "sale_vehicles / make",
+    "limit": "Simulate connection failure, never use demo data",
+    "outage": true
+  }
+]

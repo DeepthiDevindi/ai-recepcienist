@@ -1,0 +1,26 @@
+{
+  "name": "receptionist-studio",
+  "private": true,
+  "scripts": {
+    "start": "ng serve --host 127.0.0.1",
+    "build": "ng build",
+    "test": "ng test --watch=false"
+  },
+  "dependencies": {
+    "@angular/core": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@angular/compiler": "^22.0.0",
+    "livekit-client": "^2.15.0",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.8.0"
+  },
+  "devDependencies": {
+    "@angular/cli": "^22.0.0",
+    "@angular/build": "^22.0.0",
+    "@angular/compiler-cli": "^22.0.0",
+    "typescript": "~6.0.0",
+    "vitest": "^4.0.0",
+    "jsdom": "^29.0.0"
+  }
+}

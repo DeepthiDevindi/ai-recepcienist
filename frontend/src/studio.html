@@ -1,0 +1,30 @@
+<header><b><i>◖</i> Voice lab</b><span><em [class.online]="connected()"></em>{{connection()}}</span></header>
+<main>
+  <div class="eyebrow">{{snapshot()?'VEHICLE SNAPSHOT':busy()?'VOICE LAB':'LOCAL TEST'}} &nbsp; / &nbsp; ENGLISH</div>
+  <h1>AI receptionist</h1>
+  <section>
+    <article>
+      <div class="row"><strong>Voice session</strong><time>{{clock()}} / 05:00</time></div>
+      <div class="orb" [style.transform]="'scale('+(1+activity()*.14)+')'">
+        @for(n of [16,32,52,23,44,30,12];track $index){<u [style.height.px]="n*(1+activity()*.6)"></u>}
+      </div>
+      <h2>{{busy()?state():'Ready to start'}}</h2>
+      <div class="states">@for(s of ['listening','thinking','speaking'];track s){<span [class.on]="state()===s">{{s}}</span>}</div>
+      <div class="buttons">
+        @if(!busy()){<button (click)="start()">Start conversation</button>}
+        @else{<button class="stop" (click)="end()">End conversation</button>}
+        <button class="secondary" [disabled]="!connected()" (click)="toggle()">{{muted()?'Unmute':'Mute'}}</button>
+      </div>
+      <small>Microphone · {{mic()}}</small>
+      @if(error()){<p role="alert">{{error()}}</p>}
+    </article>
+    <article class="transcript"><div class="row"><strong>Live transcript</strong><button class="clear" [disabled]="busy()||!lines().length" (click)="lines.set([])">Clear</button></div>
+      <div class="lines" aria-live="polite">
+        @for(l of lines();track l.id){<div class="line"><b>{{l.who}}</b><p>{{l.text}}</p></div>}
+        @empty{<div class="empty"><span>≡</span><h3>No conversation yet</h3>Speech will appear here as you talk.</div>}
+      </div>
+      <small>Session only · No local transcript storage</small>
+    </article>
+  </section>
+  <footer>{{snapshot()?'Snapshot only. Current availability unconfirmed':'Development session'}} · Audio and text are processed by cloud providers. Use test information only.</footer>
+</main>
