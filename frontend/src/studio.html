@@ -1,10 +1,17 @@
 <header><b><i>◖</i> Voice lab</b><span><em [class.online]="connected()"></em>{{connection()}}</span></header>
 <main>
-  <div class="eyebrow">{{snapshot()?'VEHICLE SNAPSHOT':busy()?'VOICE LAB':'LOCAL TEST'}} &nbsp; / &nbsp; ENGLISH</div>
+  <div class="eyebrow">{{snapshot()?'VEHICLE SNAPSHOT':busy()?'VOICE LAB':'LOCAL TEST'}} &nbsp; / &nbsp; {{language()==='si'?'SINHALA':'ENGLISH'}}</div>
   <h1>AI receptionist</h1>
   <section>
     <article>
       <div class="row"><strong>Voice session</strong><time>{{clock()}} / 05:00</time></div>
+      <div class="language">
+        <label for="language">Language</label>
+        <select id="language" [value]="language()" [disabled]="busy()" (change)="language.set($any($event.target).value)">
+          <option value="en">English</option>
+          <option value="si" disabled>Sinhala · verification required</option>
+        </select>
+      </div>
       <div class="orb" [style.transform]="'scale('+(1+activity()*.14)+')'">
         @for(n of [16,32,52,23,44,30,12];track $index){<u [style.height.px]="n*(1+activity()*.6)"></u>}
       </div>

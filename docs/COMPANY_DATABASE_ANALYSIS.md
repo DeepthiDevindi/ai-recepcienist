@@ -43,10 +43,10 @@ The most important relationships are:
 2. Available but requires clarification:
    - Whether a catalog `status='available'` represents saleability or only a website listing state.
    - Currency and authorization for customer selling prices.
-3. Table exists but insufficient records:
-   - Service, branch, opening-hours and warranty records are not represented by enough approved customer-facing data.
+3. Tables with insufficient records:
+   - app_config, logistics, inquiries and milestone_reminders are empty. They cannot support customer answers.
 4. Not available:
-   - Approved service catalogue, booking operations, branch directory and rental operations.
+   - Approved service catalogue, opening hours, warranties, booking operations, branch directory and rental operations.
 5. Restricted or sensitive:
    - Customer identities, phones, addresses, NIC values, invoice and payment records, purchase costs, internal expenses, investor data, documents and account credentials.
 

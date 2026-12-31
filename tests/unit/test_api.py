@@ -27,7 +27,7 @@ async def test_no_credentials(monkeypatch):
             "environment": "test",
         }
         assert (await client.get("/ready")).status_code == 503
-        assert (await client.get("/api/v1/status")).json()["phase"] == 1
+        assert (await client.get("/api/v1/status")).json()["phase"] == 4
         assert (await client.get("/docs")).status_code == 404
         assert (
             "access-control-allow-origin"

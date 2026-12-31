@@ -1,0 +1,167 @@
+@if (!loggedIn()) {
+  <main class="login-shell">
+    <form class="login-card" (ngSubmit)="signIn()">
+      <div class="brand-mark">AR</div>
+      <p class="eyebrow">AI RECEPTIONIST · ADMIN</p>
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in with your administrator account.</p>
+      @if (error()) { <div class="alert" role="alert">{{error()}}</div> }
+      <label>Username<input name="username" autocomplete="username" required maxlength="100" [(ngModel)]="username"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required [(ngModel)]="password"></label>
+      <button class="primary" [disabled]="loading()"> {{loading()?'Signing in…':'Sign in'}} </button>
+      <small>Administrator accounts are provisioned locally by an authorized operator.</small>
+    </form>
+  </main>
+} @else {
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="AI Receptionist home" (click)="go('overview');$event.preventDefault()">
+        <span class="brand-mark">AR</span><span><b>Receptionist</b><small>CONTROL CENTER</small></span>
+      </a>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav aria-label="Dashboard navigation">
+        @for (item of nav; track item.id) {
+          <button class="nav-item" [class.active]="page()===item.id" (click)="go(item.id)">
+            <span class="nav-icon">{{item.icon}}</span>{{item.label}}
+          </button>
+        }
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="status-dot"></span><span>Local application</span>
+        <div class="signed-user"><span class="avatar">{{username().slice(0,1).toUpperCase()}}</span>
+          <span><b>{{username()}}</b><small>{{role()}}</small></span>
+          <button class="logout" title="Sign out" (click)="signOut()">↪</button>
+        </div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><span class="breadcrumb">Administration</span><span class="slash">/</span><b>{{pageTitle()}}</b></div>
+        <div class="top-meta"><span class="snapshot-tag">SNAPSHOT DATA</span><button class="refresh" (click)="load()" [disabled]="loading()">↻ Refresh</button></div>
+      </header>
+      <section class="content">
+        @if (error()) { <div class="alert" role="alert">{{error()}}</div> }
+        @if (loading()) { <div class="loading" role="status"><span class="spinner"></span>Loading application records…</div> }
+
+        @if (page()==='overview') {
+          <div class="page-heading"><div><p class="eyebrow">OPERATIONS</p><h1>Overview</h1><p class="muted">Live application data; empty states are shown when no records exist.</p></div></div>
+          <div class="status-strip">
+            <span><i class="status-dot"></i>AI service <b>{{display(result()['operational']?'Operational':'Unavailable')}}</b></span>
+            <span><i class="status-dot"></i>PostgreSQL <b>{{display(result()['application_database'])}}</b></span>
+            <span><i class="status-dot amber"></i>MariaDB snapshot <b>{{display(result()['company_database_snapshot'])}}</b></span>
+            <span><i class="status-dot amber"></i>Providers <b>{{display(result()['provider_status'])}}</b></span>
+          </div>
+          <div class="metric-grid">
+            <article class="metric"><span>Total conversations</span><b>{{total('conversations')}}</b><small>Recorded sessions</small></article>
+            <article class="metric"><span>Completed</span><b>{{total('completed')}}</b><small>Completed sessions</small></article>
+            <article class="metric"><span>Unanswered questions</span><b>{{total('unanswered')}}</b><small>Awaiting review</small></article>
+            <article class="metric"><span>Successful lookups</span><b>{{total('successful_lookups')}}</b><small>Recorded tool results</small></article>
+            <article class="metric"><span>Failed lookups</span><b>{{total('failed_lookups')}}</b><small>Recorded tool failures</small></article>
+            <article class="metric"><span>Average duration</span><b>{{display(object(result()['totals'])['avg_duration_seconds'])}}</b><small>Seconds · no data is shown as —</small></article>
+            <article class="metric"><span>Response latency</span><b>{{display(object(result()['totals'])['avg_response_latency_ms'])}}</b><small>Average milliseconds</small></article>
+            <article class="metric"><span>Estimated API cost</span><b>{{display(object(result()['totals'])['estimated_cost_usd'])}}</b><small>Provider charges not confirmed</small></article>
+          </div>
+          <div class="two-col">
+            <article class="panel"><div class="panel-head"><h2>Conversation languages</h2><span class="muted">Recorded session count</span></div>
+              @if(entries(result()['languages']).length){@for(l of entries(result()['languages']);track l.key){<div class="bar-row"><span>{{l.key==='en'?'English':l.key==='si'?'Sinhala':l.key}}</span><b>{{display(l.value)}}</b></div>}}
+              @else {<div class="empty-state"><span>◷</span><b>No conversations recorded</b><small>Conversation metrics will appear after sessions are logged.</small></div>}
+            </article>
+            <article class="panel"><div class="panel-head"><h2>Recent conversations</h2><button class="text-button" (click)="go('conversations')">View all →</button></div>
+              @if(items('recent').length){<div class="table-wrap"><table><thead><tr><th>Started</th><th>Language</th><th>Status</th><th>Questions</th></tr></thead><tbody>
+              @for(row of items('recent');track row['id']){<tr (click)="go('conversations')"><td>{{display(row['started_at'])}}</td><td>{{display(row['language'])}}</td><td><span class="pill">{{display(row['status'])}}</span></td><td>{{display(row['question_count'])}}</td></tr>}
+              </tbody></table></div>} @else {<div class="empty-state"><span>▤</span><b>No recent sessions</b><small>Session history has not been populated.</small></div>}
+            </article>
+          </div>
+        }
+
+        @if (page()==='conversations') {
+          <div class="page-heading"><div><p class="eyebrow">CUSTOMER SESSIONS</p><h1>Conversations</h1><p class="muted">Transcripts are shown only when explicitly enabled and redacted.</p></div></div>
+          <div class="toolbar"><input aria-label="Search conversations" placeholder="Search by conversation ID" [(ngModel)]="search" (keyup.enter)="load()">
+            <select aria-label="Filter conversation language" [(ngModel)]="languageFilter" (change)="load()"><option value="">All languages</option><option value="en">English</option><option value="si">Sinhala</option></select>
+            <select aria-label="Filter conversation status" [(ngModel)]="statusFilter" (change)="load()"><option value="">All statuses</option><option value="completed">Completed</option><option value="failed">Failed</option><option value="starting">Starting</option></select>
+            <button class="secondary" (click)="load()">Search</button></div>
+          @if(items().length){<div class="panel table-wrap"><table><thead><tr><th>Conversation</th><th>Started</th><th>Language</th><th>Duration</th><th>Status</th><th>Unanswered</th><th>OpenAI tokens</th><th>Est. cost</th></tr></thead><tbody>
+            @for(row of items();track row['id']){<tr (click)="inspect(row)"><td class="mono">{{display(row['id'])}}</td><td>{{display(row['started_at'])}}</td><td>{{display(row['language'])}}</td><td>{{display(row['duration_seconds'])}}</td><td><span class="pill">{{display(row['status'])}}</span></td><td>{{display(row['unanswered_count'])}}</td><td>{{display(row['openai_input_tokens'])}} / {{display(row['openai_output_tokens'])}}</td><td>{{display(row['estimated_cost_usd'])}}</td></tr>}
+          </tbody></table></div>} @else {<div class="panel empty-state"><span>◷</span><b>No conversation records</b><small>History appears after conversations are persisted by the voice worker.</small></div>}
+          @if(selected()){<article class="panel detail"><div class="panel-head"><h2>Conversation details</h2><button class="text-button" (click)="selected.set(null)">Close</button></div>
+            @for(e of entries(selected()!['conversation']);track e.key){<p><b>{{e.key}}</b> · {{display(e.value)}}</p>}
+            @if(itemsFrom(selected()!['turns']).length){@for(turn of itemsFrom(selected()!['turns']);track turn['id']){<div class="turn"><b>Customer</b><p>{{display(turn['question'])}}</p><b>Receptionist</b><p>{{display(turn['response'])}}</p><small>{{display(turn['tool_name'])}} · {{display(turn['unanswered_reason'])}} · {{display(turn['error_code'])}}</small><small>Verified evidence references: {{display(turn['evidence_ids'])}}</small></div>}}
+            @else {<p class="muted">No transcript details were retained for this conversation.</p>}
+            @if(itemsFrom(selected()!['metrics']).length){<div class="panel-head"><h3>Measured voice latency</h3></div>@for(metric of itemsFrom(selected()!['metrics']);track $index){<p>{{display(metric['kind'])}} · {{display(metric['value_ms'])}} ms</p>}}
+          </article>}
+        }
+
+        @if (page()==='vehicles') {
+          <div class="page-heading"><div><p class="eyebrow">READ-ONLY COMPANY DATA</p><h1>Vehicle Catalogue</h1><p class="muted">Historical company database snapshot. Current availability is unconfirmed.</p></div></div>
+          <div class="toolbar"><input aria-label="Search vehicles" placeholder="Make or model" [(ngModel)]="search" (keyup.enter)="load()">
+            <input aria-label="Filter vehicle year" placeholder="Year" inputmode="numeric" maxlength="4" [(ngModel)]="vehicleYear">
+            <select aria-label="Filter snapshot status" [(ngModel)]="vehicleStatus"><option value="">All statuses</option><option value="available">Listed available</option><option value="unknown">Unknown status</option></select>
+            <button class="secondary" (click)="load()">Search</button><span class="snapshot-tag">READ ONLY · NO PRICES</span></div>
+          @if(items().length){<div class="panel table-wrap"><table><thead><tr><th>Make</th><th>Model</th><th>Year</th><th>Engine</th><th>Fuel</th><th>Transmission</th><th>Colour</th><th>Condition</th><th>Snapshot status</th></tr></thead><tbody>
+            @for(row of items();track $index){<tr><td>{{display(row['make'])}}</td><td>{{display(row['model'])}}</td><td>{{display(row['year'])}}</td><td>{{display(row['engine_cc'])}} cc</td><td>{{display(row['fuel_type'])}}</td><td>{{display(row['transmission'])}}</td><td>{{display(row['color'])}}</td><td>{{display(row['vehicle_condition'])}}</td><td>{{display(row['status'])}}</td></tr>}
+          </tbody></table></div>} @else {<div class="panel empty-state"><span>▰</span><b>No matching snapshot vehicles</b><small>An empty result does not establish zero live stock.</small></div>}
+        }
+
+        @if (page()==='knowledge') {
+          <div class="page-heading"><div><p class="eyebrow">ADMIN-APPROVED CONTENT</p><h1>Company Knowledge</h1><p class="muted">Only approved and active entries are eligible for retrieval.</p></div></div>
+          @if(role()==='admin'){<form class="panel form-grid" (ngSubmit)="createKnowledge()"><h2>Create knowledge draft</h2>
+            <label>Category<input required maxlength="60" [(ngModel)]="category" name="category" placeholder="e.g. contact, policy"></label>
+            <label>Title<input required maxlength="200" [(ngModel)]="title" name="title"></label>
+            <label class="wide">Customer question<input maxlength="1000" [(ngModel)]="question" name="question"></label>
+            <label class="wide">Approved answer<textarea required maxlength="5000" [(ngModel)]="answer" name="answer" rows="3"></textarea></label>
+            <div class="wide"><button class="primary">{{editingId()?'Save new draft version':unansweredId()?'Create answer draft':'Save as unapproved draft'}}</button>
+              @if(editingId()||unansweredId()){<button type="button" class="secondary" (click)="editingId.set(null);unansweredId.set(null)">Cancel</button>}</div>
+          </form>}
+          @if(items().length){<div class="card-list">@for(row of items();track row['id']){<article class="panel knowledge-card"><div class="panel-head"><span class="pill">{{display(row['category'])}}</span><span class="pill" [class.pill-green]="row['approved']&&row['active']">{{row['approved']&&row['active']?'Approved · active':'Draft / inactive'}}</span></div><h2>{{display(row['title'])}}</h2><p>{{display(row['question'])}}</p><p>{{display(row['answer'])}}</p><small>v{{display(row['version'])}} · Updated {{display(row['updated_at'])}}</small>
+            <div class="knowledge-actions">@if(role()==='admin'){<button class="secondary" (click)="editKnowledge(row)">Edit as new draft</button>
+            @if(!row['approved']||!row['active']){<button class="secondary" (click)="approve(row)">Approve and activate</button>} @else {<button class="secondary" (click)="approve(row,false)">Deactivate</button>}}</div>
+            <button class="text-button" (click)="showVersions(row)">Version history</button></article>}</div>}
+          @if(selected()&&page()==='knowledge'){<article class="panel"><div class="panel-head"><h2>Version history</h2><button class="text-button" (click)="selected.set(null)">Close</button></div>
+            @for(version of itemsFrom(selected()!['items']);track version['version']){<p>v{{display(version['version'])}} · {{display(version['created_at'])}} · {{version['approved']?'Approved':'Draft'}} — {{display(version['title'])}}</p>}
+          </article>}
+          @else {<div class="panel empty-state"><span>▤</span><b>No knowledge entries</b><small>No company information has been provided or approved.</small></div>}
+        }
+
+        @if (page()==='unanswered') {
+          <div class="page-heading"><div><p class="eyebrow">REVIEW QUEUE</p><h1>Unanswered Questions</h1><p class="muted">Customer input is never automatically learned. Draft answers require administrator approval.</p></div></div>
+          @if(items().length){<div class="card-list">@for(row of items();track row['id']){<article class="panel"><div class="panel-head"><span class="pill">{{display(row['category'])}}</span><span class="pill">{{display(row['occurrences'])}} occurrences</span></div><h2>{{display(row['question_redacted'])}}</h2><p>{{display(row['reason'])}}</p><small>{{display(row['created_at'])}} · {{display(row['status'])}}</small>
+            @if(role()==='admin'&&row['status']==='open'){<button class="secondary" (click)="draftUnanswered(row)">Draft administrator answer</button>}</article>}</div>}
+          @else {<div class="panel empty-state"><span>?</span><b>No unanswered questions recorded</b><small>Reviewable questions appear when voice sessions are instrumented.</small></div>}
+        }
+
+        @if (page()==='escalations') {
+          <div class="page-heading"><div><p class="eyebrow">HUMAN FOLLOW-UP</p><h1>Escalations</h1><p class="muted">Queue prepared for human review; no telephone transfer is configured.</p></div></div>
+          @if(items().length){<div class="panel table-wrap"><table><thead><tr><th>Reference</th><th>Reason</th><th>Priority</th><th>Status</th><th>Created</th><th></th></tr></thead><tbody>
+            @for(row of items();track row['id']){<tr><td class="mono">{{display(row['reference'])}}</td><td>{{display(row['reason'])}}</td><td>{{display(row['priority'])}}</td><td>{{display(row['status'])}}</td><td>{{display(row['created_at'])}}</td><td>@if(role()==='admin'&&row['status']==='open'){<button class="text-button" (click)="resolve(row)">Resolve</button>}</td></tr>}
+          </tbody></table></div>} @else {<div class="panel empty-state"><span>↗</span><b>No open escalations</b><small>Human follow-up records will appear here.</small></div>}
+        }
+
+        @if (page()==='voice') {
+          <div class="page-heading"><div><p class="eyebrow">MANUAL ACCEPTANCE</p><h1>Voice Testing</h1><p class="muted">Paid session access remains governed by local approval and one-use safeguards.</p></div></div>
+          <voice-app></voice-app>
+        }
+
+        @if (page()==='usage') {
+          <div class="page-heading"><div><p class="eyebrow">PROVIDER TELEMETRY</p><h1>Usage and Costs</h1><p class="muted">Estimates use recorded metadata. Provider-confirmed charges are not available here.</p></div></div>
+          <div class="panel"><div class="panel-head"><h2>Last 31 days</h2><span class="snapshot-tag">ESTIMATES ONLY</span></div>
+            @if(items().length){<div class="table-wrap"><table><thead><tr><th>Day</th><th>Language</th><th>Sessions</th><th>OpenAI in/out</th><th>Deepgram seconds</th><th>ElevenLabs chars</th><th>LiveKit seconds</th><th>Est. cost</th></tr></thead><tbody>
+              @for(row of items();track $index){<tr><td>{{display(row['day'])}}</td><td>{{display(row['language'])}}</td><td>{{display(row['conversations'])}}</td><td>{{display(row['input_tokens'])}} / {{display(row['output_tokens'])}}</td><td>{{display(row['deepgram_audio_seconds'])}}</td><td>{{display(row['elevenlabs_characters'])}}</td><td>{{display(row['livekit_session_seconds'])}}</td><td>{{display(row['estimated_cost_usd'])}}</td></tr>}
+            </tbody></table></div>} @else {<div class="empty-state"><b>No provider usage metadata</b><small>No usage rows are fabricated to populate this view.</small></div>}
+          </div>
+        }
+
+        @if (page()==='settings') {
+          <div class="page-heading"><div><p class="eyebrow">RECEPTIONIST CONFIGURATION</p><h1>Settings</h1><p class="muted">No company values are prefilled. Provider credentials and Sinhala enablement are not editable here.</p></div></div>
+          @if(role()==='admin'){<form class="panel settings-form" (ngSubmit)="saveSettings()"><label>Approved settings (JSON)<textarea name="settings" rows="18" [(ngModel)]="settingsText"></textarea></label><small>Store only administrator-approved non-secret settings. Use null/empty values until verified by the company.</small><button class="primary">Save settings</button></form>}
+          @else {<div class="panel empty-state"><b>Administrator role required</b><small>Operators can inspect configuration but cannot change it.</small></div>}
+        }
+
+        @if (page()==='audit') {
+          <div class="page-heading"><div><p class="eyebrow">SECURITY</p><h1>Audit Logs</h1><p class="muted">Administrative actions only; payloads and private content are excluded.</p></div></div>
+          @if(items().length){<div class="panel table-wrap"><table><thead><tr><th>Time</th><th>Administrator</th><th>Action</th><th>Resource</th><th>Reference</th></tr></thead><tbody>
+            @for(row of items();track row['id']){<tr><td>{{display(row['created_at'])}}</td><td>{{display(row['username'])}}</td><td>{{display(row['action'])}}</td><td>{{display(row['resource_type'])}}</td><td>{{display(row['resource_id'])}}</td></tr>}
+          </tbody></table></div>} @else {<div class="panel empty-state"><span>≡</span><b>No audit events yet</b><small>Administrator changes and sign-in events will be recorded.</small></div>}
+        }
+      </section>
+    </main>
+  </div>
+}

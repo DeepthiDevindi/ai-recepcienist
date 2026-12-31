@@ -45,10 +45,17 @@ def create_app(config: Settings | None = None):
 
             install_catalogue(app)
 
+    from backend.admin import install as install_admin
+
+    install_admin(app)
+
     @app.middleware("http")
     async def safe_errors(request: Request, call_next):
         try:
             return await call_next(request)
+        except SQLAlchemyError:
+            event(logging.WARNING, "application_database_unavailable")
+            return JSONResponse({"detail": "Application database unavailable"}, 503)
         except Exception:
             event(logging.ERROR, "request_failed")
             return JSONResponse({"detail": "Internal server error"}, 500)
@@ -72,7 +79,7 @@ def create_app(config: Settings | None = None):
 
     @app.get("/api/v1/status")
     def status():
-        return {"service": "ai-receptionist", "phase": 1, "api_version": "v1"}
+        return {"service": "ai-receptionist", "phase": 4, "api_version": "v1"}
 
     return app
 

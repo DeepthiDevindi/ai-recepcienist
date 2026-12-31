@@ -43,7 +43,7 @@
     "question": "The 2025 one, please.",
     "tool": "search",
     "reference": "2025",
-    "expected": "snapshot marked the 2025 SUZUKI WAGON R ZX as available",
+    "expected": "snapshot lists the 2025 SUZUKI WAGON R ZX as available in the historical snapshot",
     "source": "sale_vehicles / year,status",
     "limit": "Previous question, current availability unknown"
   },

@@ -1,5 +1,6 @@
 import os
 import re
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
@@ -11,6 +12,21 @@ class Settings(BaseSettings):
     app_name: str = Field(default="AI Receptionist", min_length=1)
     app_env: Literal["development", "test", "production"] = "development"
     voice_data_mode: Literal["synthetic", "snapshot"] = "synthetic"
+    gpt_input_per_million: Decimal | None = Field(
+        default=None, ge=0, le=10000, allow_inf_nan=False
+    )
+    gpt_output_per_million: Decimal | None = Field(
+        default=None, ge=0, le=10000, allow_inf_nan=False
+    )
+    stt_per_minute: Decimal | None = Field(
+        default=None, ge=0, le=10000, allow_inf_nan=False
+    )
+    tts_per_thousand: Decimal | None = Field(
+        default=None, ge=0, le=10000, allow_inf_nan=False
+    )
+    media_per_minute: Decimal | None = Field(
+        default=None, ge=0, le=10000, allow_inf_nan=False
+    )
     app_host: str = "127.0.0.1"
     app_port: int = Field(default=8080, ge=1, le=65535)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"

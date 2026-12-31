@@ -20,7 +20,9 @@ Status: local snapshot integration implemented and verified. Supported behavior 
 reviewed `sale_vehicles` customer-facing projection. Live production connection, owner approval and
 live selling-price/availability rules remain outside scope.
 
-## Phase 4 — Company knowledge base and Hybrid RAG
+## Phase 4 — Intelligent conversation management and reliability
+
+See [offline results and service startup](PHASE_4.md). Live English and Sinhala acceptance remains pending.
 
 Demonstrate source-linked retrieval and abstention on missing or conflicting evidence.
 

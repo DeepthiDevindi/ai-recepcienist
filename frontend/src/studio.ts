@@ -8,9 +8,10 @@ export function status(value:string){
   return ['listening','thinking','speaking','initializing'].includes(value)?value:'waiting';
 }
 type Line={id:string,who:string,text:string};
-@Component({selector:'voice-app',templateUrl:'./studio.html'})
+@Component({selector:'voice-app',standalone:true,templateUrl:'./studio.html'})
 export class Studio implements OnDestroy {
   snapshot=signal(false);
+  language=signal<'en'|'si'>('en');
   connection=signal('Disconnected');
   mic=signal('Not requested');
   muted=signal(false);
@@ -75,7 +76,7 @@ export class Studio implements OnDestroy {
       if(!current())return;
       this.mic.set('Granted');this.connection.set('Connecting');
       await room.startAudio();
-      const res=await fetch('http://127.0.0.1:8080/api/v1/voice/session',{method:'POST',headers:{'X-Receptionist':'browser'},signal:AbortSignal.any([this.controller.signal,AbortSignal.timeout(8000)])});
+      const res=await fetch('http://127.0.0.1:8080/api/v1/voice/session',{method:'POST',headers:{'X-Receptionist':'browser','X-Receptionist-Language':this.language()},signal:AbortSignal.any([this.controller.signal,AbortSignal.timeout(8000)])});
       if(!res.ok)return fail(res.status===403?'Voice test disabled. Check local authorization and model settings.':'Session unavailable. Check the local API and test permit.');
       const {url,token,mode}=await res.json();
       this.snapshot.set(mode==='snapshot');

@@ -91,6 +91,17 @@ WHERE """
 
 
 class Catalogue:
+    def list(self) -> Results:
+        params = {f"p{i}": "" for i in range(9)}
+        try:
+            with reader_engine().connect() as conn:
+                records = conn.execute(_QUERY, params).mappings().all()
+                return Results(listings=[Listing.model_validate(r) for r in records])
+        except (OSError, SQLAlchemyError) as e:
+            raise SourceUnavailable from e
+        except ValidationError as e:
+            raise InvalidCompanyData from e
+
     def search(self, request: Search) -> Results:
         if request.tenant != "local-snapshot":
             raise Unauthorized

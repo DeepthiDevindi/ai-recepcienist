@@ -1,5 +1,7 @@
 # AI Receptionist | Sri Lanka
 
+[Phase 4 startup, dashboard, architecture and offline verification](docs/PHASE_4.md)
+
 **Phase 1** See [browser voice setup and acceptance](docs/PHASE_1.md) for current commands, one-shot permissions and measurement limits. The initial baseline below describes Phase 0.
 
 Phase 0 provides a local FastAPI service, PostgreSQL with vector search support and a typed company read interface. Phase 1 adds the English voice worker and Angular Voice Lab. Only an authorized session can start inference.

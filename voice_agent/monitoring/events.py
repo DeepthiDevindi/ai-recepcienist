@@ -3,6 +3,8 @@ import time
 from pathlib import Path
 from statistics import median
 
+from sqlalchemy.exc import SQLAlchemyError
+
 
 def log(event, **values):
     row = json.dumps(
@@ -12,11 +14,15 @@ def log(event, **values):
         }
     )
     print(row, flush=True)
-    with Path("voice-metrics.log").open("a", encoding="utf8") as f:
-        f.write(row + "\n")
+    try:
+        with Path("voice-metrics.log").open("a", encoding="utf8") as f:
+            f.write(row + "\n")
+    except OSError:
+        # Diagnostic storage failure must not break session cleanup.
+        return
 
 
-def observe(session):
+def observe(session, conversation_id=""):
     start = time.monotonic()
     delays = []
     log("session_start")
@@ -45,6 +51,22 @@ def observe(session):
         )
         if msg.interrupted:
             log("interruption")
+        if conversation_id:
+            from backend.admin_records import record_metric
+
+            metric_kinds = {
+                "transcription_delay": "stt_finalization",
+                "llm_node_ttft": "llm_first_token",
+                "tts_node_ttfb": "tts_first_audio",
+                "e2e_latency": "end_of_speech_to_response",
+            }
+            for source, kind in metric_kinds.items():
+                value = m.get(source)
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    try:
+                        record_metric(conversation_id, kind, value * 1000)
+                    except (SQLAlchemyError, OSError, LookupError, ValueError):
+                        log("metric_record_failure")
         if m.get("e2e_latency") is not None:
             delays.append(m["e2e_latency"])
 
@@ -57,8 +79,28 @@ def observe(session):
                     characters=m.characters_count,
                     seconds=m.audio_duration,
                 )
+                if conversation_id:
+                    from backend.admin_records import record_usage
+
+                    try:
+                        record_usage(
+                            conversation_id,
+                            "elevenlabs_characters",
+                            m.characters_count,
+                        )
+                    except (SQLAlchemyError, OSError, LookupError, ValueError):
+                        log("usage_record_failure")
             elif m.type == "stt_usage":
                 log("stt_cumulative", seconds=m.audio_duration)
+                if conversation_id:
+                    from backend.admin_records import record_usage
+
+                    try:
+                        record_usage(
+                            conversation_id, "deepgram_seconds", m.audio_duration
+                        )
+                    except (SQLAlchemyError, OSError, LookupError, ValueError):
+                        log("usage_record_failure")
 
     @session.on("close")
     def closed(ev):

@@ -23,11 +23,14 @@ def main():
             "Deepgram",
             "https://api.deepgram.com/v1/models",
             {"Authorization": "Token " + c.deepgram_api_key.get_secret_value()},
-            lambda d: any(
-                m.get("canonical_name") == "nova-3-general"
-                and m.get("streaming")
-                and "en" in m.get("languages", [])
-                for m in d["stt"]
+            lambda d: all(
+                any(
+                    m.get("canonical_name") == "nova-3-general"
+                    and m.get("streaming")
+                    and language in m.get("languages", [])
+                    for m in d["stt"]
+                )
+                for language in ("en", "si")
             ),
         ),
         (
@@ -44,6 +47,19 @@ def main():
             "https://api.elevenlabs.io/v1/voices/" + c.elevenlabs_voice_id,
             eleven,
             lambda d: d["voice_id"] == c.elevenlabs_voice_id,
+        ),
+        (
+            "ElevenLabs Sinhala",
+            "https://api.elevenlabs.io/v1/models",
+            eleven,
+            lambda d: any(
+                m["model_id"] == c.elevenlabs_model_id
+                and any(
+                    language.get("language_id") == "si"
+                    for language in m.get("languages", [])
+                )
+                for m in d
+            ),
         ),
     ]
     passed = True

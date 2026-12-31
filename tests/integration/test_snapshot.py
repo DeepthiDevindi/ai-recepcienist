@@ -110,9 +110,7 @@ async def test_worker_to_real_snapshot(monkeypatch):
             )
             return Obj(usage=None, choices=[Obj(message=Obj(tool_calls=[call]))])
 
-        create = AsyncMock(
-            side_effect=[choice("Suzuki"), choice("2025"), choice("unknown")]
-        )
+        create = AsyncMock(side_effect=[choice("Suzuki"), choice("unknown")])
         router = Router(
             Obj(chat=Obj(completions=Obj(create=create))),
             "offline",
@@ -127,10 +125,12 @@ async def test_worker_to_real_snapshot(monkeypatch):
         status = await say("2025")
         assert (
             "snapshot" in status
-            and "marked" in status
+            and "lists" in status
+            and "historical snapshot" in status
             and "can't confirm current availability" in status
         )
         assert await say("unknown") == catalogue.UNCONFIRMED
+        assert create.await_count == 2  # Year clarification is deterministic.
         assert "ABC" not in router.greeting
 
 

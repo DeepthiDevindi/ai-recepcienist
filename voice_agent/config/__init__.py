@@ -9,7 +9,7 @@ class VoiceSettings(BaseSettings):
     model_config = SettingsConfigDict(
         hide_input_in_errors=True, extra="ignore", env_file=".env"
     )
-    language: Literal["en"] = "en"
+    language: Literal["en", "si"] = "en"
     livekit_url: str = Field(pattern=r"^wss://.+")
     livekit_api_key: SecretStr = Field(min_length=1)
     livekit_api_secret: SecretStr = Field(min_length=1)
@@ -23,6 +23,7 @@ class VoiceSettings(BaseSettings):
     voice_data_mode: Literal["synthetic", "snapshot"] = "synthetic"
     enable_snapshot_voice: bool = False
     enable_krisp: bool = False
+    enable_sinhala_voice: bool = False
 
     def approved(self):
         return (
